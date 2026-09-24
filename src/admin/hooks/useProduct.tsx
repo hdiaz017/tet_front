@@ -1,5 +1,7 @@
+import { createUpdateProductAction } from '@/shop/actions/create-update-product.action';
 import { getProductByIdAction } from '@/shop/actions/get-product-id.action';
-import { useQuery } from '@tanstack/react-query';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const useProduct = (id: string) => {
    const query = useQuery({
@@ -9,7 +11,12 @@ export const useProduct = (id: string) => {
       staleTime: 1000 * 60 * 5,
    });
 
+   const mutation = useMutation({
+      mutationFn: createUpdateProductAction,
+   });
+
    return {
       ...query,
+      mutation,
    };
 };

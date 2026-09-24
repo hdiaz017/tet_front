@@ -1,50 +1,30 @@
+import { Link } from 'react-router';
+import { Plus, SaveAll, Tag, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { AdminTitle } from '@/admin/custom/AdminTitle';
 import { Button } from '@/components/ui/button';
 import type { Product } from '@/types/product.interface';
-import { Plus, SaveAll, Tag, Upload, X } from 'lucide-react';
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useForm } from 'react-hook-form';
 
 interface Props {
    product: Product;
    title: string;
    subtitle: string;
+   onSubmit: (productLike: Partial<Product>) => Promise<void>;
 }
 
-export const ProductForm = ({ product, title, subtitle }: Props) => {
-   console.log(product);
-   const [dragActive, setDragActive] = useState(false);
-   //    const handleInputChange = () => {};
+export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
+   const {
+      register,
+      handleSubmit,
+      formState: { errors },
+   } = useForm({
+      defaultValues: product,
+   });
 
-   const addTag = () => {};
-
-   const removeTag = () => {};
-
-   const handleDrag = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.type === 'dragenter' || e.type === 'dragover') {
-         setDragActive(true);
-      } else if (e.type === 'dragleave') {
-         setDragActive(false);
-      }
-   };
-
-   const handleDrop = (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setDragActive(false);
-      const files = e.dataTransfer.files;
-      console.log(files);
-   };
-
-   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
-      console.log(files);
-   };
    return (
-      <>
-         <div className='flex justify-between items-center p-6 space-y-6'>
+      <form onSubmit={handleSubmit(onSubmit)}>
+         <div className='flex justify-between items-center p-6 space-y-6 '>
             <AdminTitle title={title} subtitle={subtitle} />
             <div className='flex justify-end mb-10 gap-4'>
                <Button variant='outline'>
@@ -57,7 +37,7 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                   </Link>
                </Button>
 
-               <Button>
+               <Button type='submit'>
                   <SaveAll className='w-4 h-4' />
                   Guardar cambios
                </Button>
@@ -65,7 +45,7 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
          </div>
 
          <div className='max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 py-8 '>
-            <div className='grid grid-cols-1 lg:grid-cols-4 gap-8'>
+            <div className='grid grid-cols-1 lg:grid-cols-3 gap-8 '>
                {/* Main Form */}
                <div className='lg:col-span-2 space-y-6'>
                   {/* Basic Information */}
@@ -81,13 +61,20 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                            </label>
                            <input
                               type='text'
-                              value={product.name}
-                              //   onChange={(e) =>
-                              //      handleInputChange('name', e.target.value)
-                              //   }
-                              className='w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200'
+                              {...register('name', { required: true })}
+                              className={cn(
+                                 'w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200',
+                                 {
+                                    'border-red-500': errors.name,
+                                 },
+                              )}
                               placeholder='Título del producto'
                            />
+                           {errors.name && (
+                              <p className='text-red-500 text-sm'>
+                                 El título del producto es requerido.{' '}
+                              </p>
+                           )}
                         </div>
 
                         <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
@@ -97,16 +84,19 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                               </label>
                               <input
                                  type='number'
-                                 value={product.price}
-                                 //  onChange={(e) =>
-                                 //     handleInputChange(
-                                 //        'price',
-                                 //        parseFloat(e.target.value),
-                                 //     )
-                                 //  }
+                                 {...register('price', {
+                                    required: true,
+                                    min: 1,
+                                 })}
                                  className='w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200'
                                  placeholder='Precio del producto'
                               />
+                              {errors.price && (
+                                 <p className='text-red-500 text-sm'>
+                                    El precio del producto debe ser mínimo
+                                    1.{' '}
+                                 </p>
+                              )}
                            </div>
 
                            <div>
@@ -115,16 +105,19 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                               </label>
                               <input
                                  type='number'
-                                 value={product.stockQuantity}
-                                 //  onChange={(e) =>
-                                 //     handleInputChange(
-                                 //        'stockQuantity',
-                                 //        parseInt(e.target.value),
-                                 //     )
-                                 //  }
+                                 {...register('stockQuantity', {
+                                    required: true,
+                                    min: 1,
+                                 })}
                                  className='w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200'
                                  placeholder='Stock del producto'
                               />
+                              {errors.stockQuantity && (
+                                 <p className='text-red-500 text-sm'>
+                                    El stock del producto debe ser mínimo
+                                    1.{' '}
+                                 </p>
+                              )}
                            </div>
                         </div>
 
@@ -133,17 +126,16 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                               Descripción del producto
                            </label>
                            <textarea
-                              value={product.description}
-                              //   onChange={(e) =>
-                              //      handleInputChange(
-                              //         'description',
-                              //         e.target.value,
-                              //      )
-                              //   }
+                              {...register('description', { required: true })}
                               rows={5}
                               className='w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none'
                               placeholder='Descripción del producto'
                            />
+                           {errors.description && (
+                              <p className='text-red-500 text-sm'>
+                                 La descripción del producto es requerido.{' '}
+                              </p>
+                           )}
                         </div>
                      </div>
                   </div>
@@ -159,10 +151,7 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                            <span className='inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 border border-green-200'>
                               <Tag className='h-3 w-3 mr-1' />
                               {product.category}
-                              <button
-                                 onClick={() => removeTag()}
-                                 className='ml-2 text-green-600 hover:text-green-800 transition-colors duration-200'
-                              >
+                              <button className='ml-2 text-green-600 hover:text-green-800 transition-colors duration-200'>
                                  <X className='h-3 w-3' />
                               </button>
                            </span>
@@ -171,18 +160,19 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                         <div className='flex gap-2'>
                            <input
                               type='text'
-                              value={product.category}
-                              //   onChange={(e) => setNewCategory(e.target.value)}
-                              onKeyDown={(e) => e.key === 'Enter' && addTag()}
+                              {...register('category', { required: true })}
+                              // onKeyDown={(e) => e.key === 'Enter' && addTag()}
                               placeholder='Añadir nueva categoría...'
                               className='flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200'
                            />
-                           <Button
-                              onClick={addTag}
-                              className='px-4 py-2rounded-lg '
-                           >
+                           <Button className='px-4 py-2rounded-lg '>
                               <Plus className='h-4 w-4' />
                            </Button>
+                           {errors.category && (
+                              <p className='text-red-500 text-sm'>
+                                 El título del producto es requerido.{' '}
+                              </p>
+                           )}
                         </div>
                      </div>
                   </div>
@@ -197,7 +187,7 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                      </h2>
 
                      {/* Drag & Drop Zone */}
-                     <div
+                     {/* <div
                         className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-all duration-200 ${
                            dragActive
                               ? 'border-blue-400 bg-blue-50'
@@ -229,6 +219,14 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                               PNG, JPG, WebP hasta 10MB cada una
                            </p>
                         </div>
+                     </div> */}
+                     <div>
+                        <input
+                           type='text'
+                           {...register('image')}
+                           placeholder='Añadir imagen...'
+                           className='flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200'
+                        />
                      </div>
 
                      {/* Current Images */}
@@ -240,7 +238,10 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                            <div className='relative group'>
                               <div className='aspect-square bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center'>
                                  <img
-                                    src={product.image}
+                                    src={
+                                       product.image ||
+                                       'https://upload.wikimedia.org/wikipedia/commons/a/a3/Image-not-found.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original'
+                                    }
                                     alt='Product'
                                     className='w-full h-full object-cover rounded-lg'
                                  />
@@ -255,50 +256,50 @@ export const ProductForm = ({ product, title, subtitle }: Props) => {
                         </div>
                      </div>
                   </div>
-               </div>
 
-               {/* Product Status */}
-               <div className='space-y-6'>
-                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
-                     <h2 className='text-xl font-semibold text-slate-800 mb-6'>
-                        Estado del producto
-                     </h2>
+                  {/* Product Status */}
+                  <div className='space-y-6'>
+                     <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
+                        <h2 className='text-xl font-semibold text-slate-800 mb-6'>
+                           Estado del producto
+                        </h2>
 
-                     <div className='space-y-4'>
-                        <div className='flex items-center justify-between p-3 bg-slate-50 rounded-lg'>
-                           <span className='text-sm font-medium text-slate-700'>
-                              Estado
-                           </span>
-                           <span className='px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full'>
-                              Activo
-                           </span>
-                        </div>
+                        <div className='space-y-4'>
+                           <div className='flex items-center justify-between p-3 bg-slate-50 rounded-lg'>
+                              <span className='text-sm font-medium text-slate-700'>
+                                 Estado
+                              </span>
+                              <span className='px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full'>
+                                 Activo
+                              </span>
+                           </div>
 
-                        <div className='flex items-center justify-between p-3 bg-slate-50 rounded-lg'>
-                           <span className='text-sm font-medium text-slate-700'>
-                              Inventario
-                           </span>
-                           <span
-                              className={`px-2 py-1 text-xs font-medium rounded-full ${
-                                 product.stockQuantity > 10
-                                    ? 'bg-green-100 text-green-800'
+                           <div className='flex items-center justify-between p-3 bg-slate-50 rounded-lg'>
+                              <span className='text-sm font-medium text-slate-700'>
+                                 Inventario
+                              </span>
+                              <span
+                                 className={`px-2 py-1 text-xs font-medium rounded-full ${
+                                    product.stockQuantity > 10
+                                       ? 'bg-green-100 text-green-800'
+                                       : product.stockQuantity > 0
+                                         ? 'bg-yellow-100 text-yellow-800'
+                                         : 'bg-red-100 text-red-800'
+                                 }`}
+                              >
+                                 {product.stockQuantity > 10
+                                    ? 'En stock'
                                     : product.stockQuantity > 0
-                                      ? 'bg-yellow-100 text-yellow-800'
-                                      : 'bg-red-100 text-red-800'
-                              }`}
-                           >
-                              {product.stockQuantity > 10
-                                 ? 'En stock'
-                                 : product.stockQuantity > 0
-                                   ? 'Bajo stock'
-                                   : 'Sin stock'}
-                           </span>
+                                      ? 'Bajo stock'
+                                      : 'Sin stock'}
+                              </span>
+                           </div>
                         </div>
                      </div>
                   </div>
                </div>
             </div>
          </div>
-      </>
+      </form>
    );
 };
