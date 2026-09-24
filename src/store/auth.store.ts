@@ -49,7 +49,7 @@ export const useAuthStore = create<AuthStore>()(
 
       hydrate: async () => {
          const token = localStorage.getItem('authToken');
-         console.log('hola');
+
          if (!token) {
             set({ authStatus: 'not-authenticated' });
             return;
