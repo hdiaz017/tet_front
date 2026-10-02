@@ -21,103 +21,17 @@ import {
    Area,
 } from 'recharts';
 import { AdminTitle } from '@/admin/custom/AdminTitle';
-
-import {
-   isSameDay,
-   subDays,
-   startOfDay,
-   isAfter,
-   subMonths,
-   format,
-   isSameMonth,
-} from 'date-fns';
-import { useSales } from '@/admin/hooks/useSales';
-import { useProducts } from '@/shop/hooks/useProducts';
+import { useDashboard } from '@/admin/hooks/useDashboard';
 
 export const DashboardPage = () => {
-   const { data: sales, isPending } = useSales();
-   const { data: products, isPending: productsPending } = useProducts();
-
-   // --- PROCESAMIENTO DE DATOS ---
-
-   // 1. Calcular métricas globales
-   const today = startOfDay(new Date());
-
-   const stats = {
-      ventasDia:
-         sales?.data
-            ?.filter((s) => isSameDay(new Date(s.soldAt), new Date()))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0,
-
-      gananciasDia:
-         sales?.data
-            ?.filter((s) => isSameDay(new Date(s.soldAt), new Date()))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0, // Asumiendo que totalAmount es la ganancia
-
-      gananciasSemana:
-         sales?.data
-            ?.filter((s) => isAfter(new Date(s.soldAt), subDays(today, 7)))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0,
-
-      gananciasMes:
-         sales?.data
-            ?.filter((s) => isAfter(new Date(s.soldAt), subDays(today, 30)))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0,
-   };
-
-   // 2. Transformar datos para las gráficas (Últimos 7 días)
-   const chartData = Array.from({ length: 7 }).map((_, i) => {
-      const date = subDays(new Date(), 6 - i);
-      const dayName = date.toLocaleDateString('es-ES', { weekday: 'short' });
-
-      // Sumar ventas de ese día específico
-      const dayTotal =
-         sales?.data
-            ?.filter((s) => isSameDay(new Date(s.soldAt), date))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0;
-
-      return {
-         name: dayName,
-         ventas: dayTotal,
-         ganancias: dayTotal * 0.7, // Ejemplo: simulando que la ganancia es el 70% de la venta
-      };
-   });
-   const monthlyData = Array.from({ length: 6 }).map((_, i) => {
-      const date = subMonths(new Date(), 5 - i);
-      const monthName = format(date, 'MMM', { locale: undefined }); // Ej: "ene", "feb"
-
-      const monthTotal =
-         sales?.data
-            ?.filter((s) => isSameMonth(new Date(s.soldAt), date))
-            .reduce((acc, s) => acc + s.totalAmount, 0) || 0;
-
-      return { name: monthName, total: monthTotal };
-   });
-
-   const getTopProducts = () => {
-      if (!sales || !products) return [];
-
-      const productCounts: Record<string, number> = {};
-
-      sales.data.forEach((sale) => {
-         sale.items.forEach((item) => {
-            productCounts[item.productId] =
-               (productCounts[item.productId] || 0) + item.quantity;
-         });
-      });
-
-      return Object.entries(productCounts)
-         .map(([id, qty]) => ({
-            name:
-               products.find((p) => p.id === id)?.name ||
-               'Producto desconocido',
-            qty,
-         }))
-         .sort((a, b) => b.qty - a.qty)
-         .slice(0, 5);
-   };
-
-   const topProductsData = getTopProducts();
+   const {
+      chartData,
+      isPending,
+      monthlyData,
+      productsPending,
+      stats,
+      topProductsData,
+   } = useDashboard();
 
    if (isPending || productsPending) {
       return (
@@ -126,7 +40,6 @@ export const DashboardPage = () => {
          </div>
       );
    }
-
    return (
       <div className='p-6 space-y-6 min-h-screen '>
          <AdminTitle
@@ -183,7 +96,7 @@ export const DashboardPage = () => {
                      ${stats.gananciasSemana.toLocaleString()}
                   </div>
                   <p className='text-xs text-blue-500 flex items-center gap-1 mt-1'>
-                     <TrendingUp className='h-3 w-3' /> Últimos 7 días
+                     <TrendingUp className='h-3 w-3' /> Semana en curso
                   </p>
                </CardContent>
             </Card>
@@ -200,15 +113,15 @@ export const DashboardPage = () => {
                      ${stats.gananciasMes.toLocaleString()}
                   </div>
                   <p className='text-xs text-gray-500 flex items-center gap-1 mt-1'>
-                     Últimos 30 días
+                     Mes en curso
                   </p>
                </CardContent>
             </Card>
          </div>
 
          {/* Sección de Gráficas */}
-         <div className='grid gap-4 md:grid-cols-7'>
-            <Card className='col-span-4'>
+         <div className='grid gap-4 md:grid-cols-7 w-full'>
+            <Card className='col-span-3 overflow-hidden'>
                <CardHeader>
                   <CardTitle>Análisis de Ventas Semanales</CardTitle>
                </CardHeader>
@@ -281,19 +194,22 @@ export const DashboardPage = () => {
                   </div>
                </CardContent>
             </Card> */}
-            <Card className='col-span-3'>
+            <Card className='col-span-4'>
                <CardHeader>
                   <CardTitle>Ventas por Mes</CardTitle>
                </CardHeader>
                <CardContent>
                   <div className='h-[300px] w-full'>
                      <ResponsiveContainer width='100%' height='100%'>
-                        <BarChart data={monthlyData}>
+                        <BarChart
+                           data={monthlyData}
+                           margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                        >
                            <CartesianGrid
                               strokeDasharray='3 3'
                               vertical={false}
                            />
-                           <XAxis dataKey='name' />
+                           <XAxis dataKey='name' interval={0} />
                            <YAxis />
                            <Tooltip />
                            <Bar
