@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import { AdminTitle } from '@/admin/custom/AdminTitle';
 import { useDashboard } from '@/admin/hooks/useDashboard';
+import { RecentSales } from './components/RecentSales';
 
 export const DashboardPage = () => {
    const {
@@ -31,6 +32,8 @@ export const DashboardPage = () => {
       productsPending,
       stats,
       topProductsData,
+      recentSales,
+      products,
    } = useDashboard();
 
    if (isPending || productsPending) {
@@ -66,23 +69,6 @@ export const DashboardPage = () => {
                   </p>
                </CardContent>
             </Card>
-
-            {/* <Card>
-               <CardHeader className='flex flex-row items-center justify-between pb-2 space-y-0'>
-                  <CardTitle className='text-sm font-medium'>
-                     Ganancia Hoy
-                  </CardTitle>
-                  <DollarSign className='h-4 w-4 text-muted-foreground' />
-               </CardHeader>
-               <CardContent>
-                  <div className='text-2xl font-bold'>
-                     ${stats.gananciasDia.toLocaleString()}
-                  </div>
-                  <p className='text-xs text-green-500 flex items-center gap-1 mt-1'>
-                     <ArrowUpRight className='h-3 w-3' /> Hoy
-                  </p>
-               </CardContent>
-            </Card> */}
 
             <Card>
                <CardHeader className='flex flex-row items-center justify-between pb-2 space-y-0'>
@@ -120,7 +106,7 @@ export const DashboardPage = () => {
          </div>
 
          {/* Sección de Gráficas */}
-         <div className='grid gap-4 md:grid-cols-7 w-full'>
+         <div className='grid gap-4 md:grid-cols-7 w-full '>
             <Card className='col-span-3 overflow-hidden'>
                <CardHeader>
                   <CardTitle>Análisis de Ventas Semanales</CardTitle>
@@ -169,31 +155,6 @@ export const DashboardPage = () => {
                </CardContent>
             </Card>
 
-            {/* <Card className='col-span-3'>
-               <CardHeader>
-                  <CardTitle>Distribución de Ganancias</CardTitle>
-               </CardHeader>
-               <CardContent>
-                  <div className='h-[300px] w-full'>
-                     <ResponsiveContainer width='100%' height='100%'>
-                        <BarChart data={chartData}>
-                           <CartesianGrid
-                              strokeDasharray='3 3'
-                              vertical={false}
-                           />
-                           <XAxis dataKey='name' />
-                           <YAxis />
-                           <Tooltip />
-                           <Bar
-                              dataKey='ganancias'
-                              fill='#10b981'
-                              radius={[4, 4, 0, 0]}
-                           />
-                        </BarChart>
-                     </ResponsiveContainer>
-                  </div>
-               </CardContent>
-            </Card> */}
             <Card className='col-span-4'>
                <CardHeader>
                   <CardTitle>Ventas por Mes</CardTitle>
@@ -222,45 +183,46 @@ export const DashboardPage = () => {
                   </div>
                </CardContent>
             </Card>
-            {/* Gráfica de Productos Más Vendidos */}
-            <div className='grid gap-4 md:grid-cols-1 w-100'>
-               <Card>
-                  <CardHeader className='flex flex-row items-center justify-between '>
-                     <CardTitle>Productos Más Vendidos</CardTitle>
-                     <Package className='h-5 w-5 text-muted-foreground' />
-                  </CardHeader>
-                  <CardContent>
-                     <div className='h-[300px] w-full'>
-                        <ResponsiveContainer width='100%' height='100%'>
-                           <BarChart
-                              layout='vertical'
-                              data={topProductsData}
-                              margin={{ left: 40 }}
-                           >
-                              <CartesianGrid
-                                 strokeDasharray='3 3'
-                                 horizontal={false}
-                              />
-                              <XAxis type='number' />
-                              <YAxis
-                                 dataKey='name'
-                                 type='category'
-                                 width={150}
-                                 tick={{ fontSize: 12 }}
-                              />
-                              <Tooltip />
-                              <Bar
-                                 dataKey='qty'
-                                 fill='#10b981'
-                                 radius={[0, 4, 4, 0]}
-                                 barSize={30}
-                              />
-                           </BarChart>
-                        </ResponsiveContainer>
-                     </div>
-                  </CardContent>
-               </Card>
-            </div>
+         </div>
+         {/* Gráfica de Productos Más Vendidos */}
+         <div className='grid gap-4 md:grid-cols-2 w-full '>
+            <Card>
+               <CardHeader className='flex flex-row items-center justify-between '>
+                  <CardTitle>Productos Más Vendidos</CardTitle>
+                  <Package className='h-5 w-5 text-muted-foreground' />
+               </CardHeader>
+               <CardContent>
+                  <div className='h-[300px] w-full'>
+                     <ResponsiveContainer width='100%' height='100%'>
+                        <BarChart
+                           layout='vertical'
+                           data={topProductsData}
+                           margin={{ left: 40 }}
+                        >
+                           <CartesianGrid
+                              strokeDasharray='3 3'
+                              horizontal={false}
+                           />
+                           <XAxis type='number' />
+                           <YAxis
+                              dataKey='name'
+                              type='category'
+                              width={150}
+                              tick={{ fontSize: 12 }}
+                           />
+                           <Tooltip />
+                           <Bar
+                              dataKey='qty'
+                              fill='#10b981'
+                              radius={[0, 4, 4, 0]}
+                              barSize={30}
+                           />
+                        </BarChart>
+                     </ResponsiveContainer>
+                  </div>
+               </CardContent>
+            </Card>
+            <RecentSales sales={recentSales} products={products} />
          </div>
       </div>
    );

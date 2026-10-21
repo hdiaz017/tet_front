@@ -73,6 +73,14 @@ export const useDashboard = () => {
       return { name: monthName, total: monthTotal };
    });
 
+   const recentSales =
+      sales?.data
+         ?.sort(
+            (a, b) =>
+               new Date(b.soldAt).getTime() - new Date(a.soldAt).getTime(),
+         ) // Ordenar descendente
+         .slice(0, 10) || [];
+
    const getTopProducts = () => {
       if (!sales || !products) return [];
 
@@ -101,6 +109,8 @@ export const useDashboard = () => {
    return {
       stats,
       chartData,
+      recentSales,
+      products,
       isPending,
       productsPending,
       monthlyData,
