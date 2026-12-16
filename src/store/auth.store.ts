@@ -2,10 +2,11 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 import { devtools } from 'zustand/middleware';
+import { toast } from 'sonner';
 import type { AuthStore } from '@/types/user.interface';
 
 export const useAuthStore = create<AuthStore>()(
-   devtools((set) => ({
+   devtools((set, get) => ({
       user: null,
       authStatus: 'checking',
       error: null,
@@ -45,6 +46,14 @@ export const useAuthStore = create<AuthStore>()(
          } catch (error: any) {
             set({ error: error.message, authStatus: 'not-authenticated' });
          }
+      },
+
+      expireSession: () => {
+         if (get().authStatus !== 'authenticated') return;
+
+         toast.error('Tu sesión expiró. Inicia sesión de nuevo.');
+         localStorage.removeItem('authToken');
+         set({ user: null, authStatus: 'not-authenticated' });
       },
 
       hydrate: async () => {
