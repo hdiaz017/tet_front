@@ -6,6 +6,7 @@ export const getProductByIdAction = async (id: string): Promise<Product> => {
    if (!id) throw new Error('Id is required');
    if (id === 'new') {
       return {
+         id: 'new',
          name: '',
          description: '',
          price: 0,

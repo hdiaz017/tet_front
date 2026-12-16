@@ -75,7 +75,7 @@ export const CartTicket = () => {
                <TableFooter>
                   <TableRow>
                      <TableCell colSpan={3}>Total</TableCell>
-                     <TableCell className='text-right'>
+                     <TableCell className='text-right text-green-600 text-2xl font-bold'>
                         {totalCart.toLocaleString('mx-Mx', {
                            style: 'currency',
                            currency: 'MXN',
