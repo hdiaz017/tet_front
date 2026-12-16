@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { useAuthStore } from '@/store/auth.store';
 
 const tetApi = axios.create({
    baseURL: import.meta.env.VITE_API_URL,
@@ -17,6 +18,16 @@ tetApi.interceptors.request.use(
       return config;
    },
    (error) => {
+      return Promise.reject(error);
+   },
+);
+
+tetApi.interceptors.response.use(
+   (response) => response,
+   (error) => {
+      if (error.response?.status === 401) {
+         useAuthStore.getState().expireSession();
+      }
       return Promise.reject(error);
    },
 );
