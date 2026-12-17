@@ -8,7 +8,12 @@ const menuItems = [
    { path: '/admin/products', label: 'Productos', icon: Package },
 ];
 
-export const AdminSidebar = () => {
+interface Props {
+   isOpen: boolean;
+   onClose: () => void;
+}
+
+export const AdminSidebar = ({ isOpen, onClose }: Props) => {
    const { pathname } = useLocation();
 
    const isActiveRoute = (path: string) => {
@@ -19,7 +24,21 @@ export const AdminSidebar = () => {
    };
    return (
       <>
-         <aside className='w-64 border-r bg-slate-50/50 flex flex-col'>
+         {/* Fondo oscuro (solo móvil) */}
+         {isOpen && (
+            <div
+               className='fixed inset-0 z-60 bg-black/50 md:hidden'
+               onClick={onClose}
+               aria-hidden='true'
+            />
+         )}
+         <aside
+            className={cn(
+               'fixed inset-y-0 left-0 z-70 w-64 border-r bg-slate-50 flex flex-col',
+               'md:static md:z-auto md:translate-x-0 md:bg-slate-50/50',
+               isOpen ? 'translate-x-0' : '-translate-x-full max-md:invisible',
+            )}
+         >
             <nav className='flex-1 px-4 py-6 space-y-2'>
                {menuItems.map((item) => {
                   const Icon = item.icon;
@@ -28,6 +47,7 @@ export const AdminSidebar = () => {
                         key={item.path}
                         to={item.path}
                         end
+                        onClick={onClose}
                         className={() =>
                            cn(
                               'flex items-center gap-3 px-3 py-3 rounded-md transition-colors font-medium',

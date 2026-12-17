@@ -30,7 +30,7 @@ export const CustomHeader = () => {
    return (
       <header className='sticky top-0 z-50 w-full bg-slate-50 border-b backdrop-blur-lg'>
          <div className='container mx-auto px-4 lg:px-8'>
-            <div className='flex h-16 justify-between items-center'>
+            <div className='flex flex-wrap h-auto py-2 gap-y-2 justify-between items-center md:flex-nowrap md:h-16 md:py-0'>
                {/* Logo */}
                <CustomLogo />
 
@@ -40,24 +40,25 @@ export const CustomHeader = () => {
                   <Link to='/admin'>Dashboard</Link>
                </nav> */}
                {/* Search and Cart */}
-               <div className='flex items-center space-x-4'>
-                  <div className='hidden md:flex items-center space-x-2'>
-                     <div className='relative'>
+               <div className='contents md:flex md:items-center md:space-x-4'>
+                  <div className='order-last w-full md:order-none md:w-auto md:flex items-center space-x-2'>
+                     <div className='relative w-full md:w-auto'>
                         <Search className='absolute  left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
                         <Input
                            ref={inputRef}
                            placeholder='Buscar productos...'
-                           className='pl-9 w-64 h-9 bg-white'
+                           className='pl-9 w-full md:w-64 h-9 bg-white'
                            onKeyDown={handleSearch}
                            defaultValue={query}
                         />
                      </div>
                   </div>
+                  <div className='flex items-center gap-2 md:contents'>
                   {
                      <Button
                         variant='default'
                         size='sm'
-                        className='ml-2'
+                        className='md:ml-2'
                         onClick={logout}
                      >
                         Logout
@@ -73,6 +74,7 @@ export const CustomHeader = () => {
                         DashBoard
                      </Button>
                   </Link>
+                  </div>
                </div>
             </div>
          </div>
