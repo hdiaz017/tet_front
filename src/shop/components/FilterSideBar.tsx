@@ -20,7 +20,7 @@ export const FilterSideBar = () => {
       'Papeleria',
    ];
    return (
-      <div className='w-60 space-y-6  '>
+      <div className='w-full lg:w-60 space-y-6  '>
          <div>
             <h3 className='font-semibold text-lg mb-4'>Categorías</h3>
          </div>
