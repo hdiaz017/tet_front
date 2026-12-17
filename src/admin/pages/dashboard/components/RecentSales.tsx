@@ -29,10 +29,10 @@ export const RecentSales = ({ sales, products }: RecentSalesProps) => {
                         key={sale.id}
                         className='flex items-center justify-between p-3 border rounded-lg hover:bg-accent transition-colors'
                      >
-                        <div className='flex flex-col gap-1'>
+                        <div className='flex flex-col gap-1 min-w-0'>
                            <div className='flex items-center gap-2'>
                               <ShoppingCart className='h-3 w-3 text-primary' />
-                              <span className='text-sm font-medium'>
+                              <span className='text-sm font-medium wrap-break-word min-w-0'>
                                  {sale.items
                                     .map((item) => {
                                        const product = products?.find(
@@ -47,7 +47,7 @@ export const RecentSales = ({ sales, products }: RecentSalesProps) => {
                               {format(new Date(sale.soldAt), 'dd MMM, hh:mm a')}
                            </span>
                         </div>
-                        <div className='text-sm font-bold'>
+                        <div className='text-sm font-bold shrink-0 pl-2'>
                            ${sale.totalAmount.toLocaleString()}
                         </div>
                      </div>

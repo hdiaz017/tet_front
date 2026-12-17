@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import {
    // DollarSign,
    TrendingUp,
@@ -24,7 +25,16 @@ import { AdminTitle } from '@/admin/custom/AdminTitle';
 import { useDashboard } from '@/admin/hooks/useDashboard';
 import { RecentSales } from './components/RecentSales';
 
+const MOBILE_QUERY = '(max-width: 767px)';
+const subscribeMobile = (cb: () => void) => {
+   const mql = window.matchMedia(MOBILE_QUERY);
+   mql.addEventListener('change', cb);
+   return () => mql.removeEventListener('change', cb);
+};
+const getIsMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
 export const DashboardPage = () => {
+   const isMobile = useSyncExternalStore(subscribeMobile, getIsMobile);
    const {
       chartData,
       isPending,
@@ -44,7 +54,7 @@ export const DashboardPage = () => {
       );
    }
    return (
-      <div className='p-6 space-y-6 min-h-screen '>
+      <div className='p-4 sm:p-6 space-y-6 min-h-screen '>
          <AdminTitle
             title='Dashboard de Ventas'
             subtitle='Bienvenido de vuelta, aquí tienes el resumen de tu tienda.'
@@ -106,8 +116,8 @@ export const DashboardPage = () => {
          </div>
 
          {/* Sección de Gráficas */}
-         <div className='grid gap-4 md:grid-cols-7 w-full '>
-            <Card className='col-span-3 overflow-hidden'>
+         <div className='grid gap-4 grid-cols-1 md:grid-cols-7 w-full '>
+            <Card className='md:col-span-3 overflow-hidden'>
                <CardHeader>
                   <CardTitle>Análisis de Ventas Semanales</CardTitle>
                </CardHeader>
@@ -155,7 +165,7 @@ export const DashboardPage = () => {
                </CardContent>
             </Card>
 
-            <Card className='col-span-4'>
+            <Card className='md:col-span-4'>
                <CardHeader>
                   <CardTitle>Ventas por Mes</CardTitle>
                </CardHeader>
@@ -185,7 +195,7 @@ export const DashboardPage = () => {
             </Card>
          </div>
          {/* Gráfica de Productos Más Vendidos */}
-         <div className='grid gap-4 md:grid-cols-2 w-full '>
+         <div className='grid gap-4 grid-cols-1 md:grid-cols-2 w-full '>
             <Card>
                <CardHeader className='flex flex-row items-center justify-between '>
                   <CardTitle>Productos Más Vendidos</CardTitle>
@@ -197,7 +207,7 @@ export const DashboardPage = () => {
                         <BarChart
                            layout='vertical'
                            data={topProductsData}
-                           margin={{ left: 40 }}
+                           margin={{ left: isMobile ? 0 : 40 }}
                         >
                            <CartesianGrid
                               strokeDasharray='3 3'
@@ -207,7 +217,7 @@ export const DashboardPage = () => {
                            <YAxis
                               dataKey='name'
                               type='category'
-                              width={150}
+                              width={isMobile ? 100 : 150}
                               tick={{ fontSize: 12 }}
                            />
                            <Tooltip />
