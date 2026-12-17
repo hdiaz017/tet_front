@@ -9,7 +9,7 @@ interface Props {
 
 export const TicketTitle = ({ checkout, isPending, disabled }: Props) => {
    return (
-      <div className='flex justify-between'>
+      <div className='flex flex-col sm:flex-row sm:justify-between'>
          <h3 className='font-semibold text-lg mb-4'>Ticket de Compra</h3>
          <div className='flex justify-between space-x-3'>
             {/* <Button variant={'outline'} className={''} onClick={clearCartAlert}>
