@@ -24,9 +24,9 @@ export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
 
    return (
       <form onSubmit={handleSubmit(onSubmit)}>
-         <div className='flex justify-between items-center p-6 space-y-6 '>
+         <div className='flex flex-wrap justify-between items-center gap-4 p-4 sm:p-6 space-y-6 '>
             <AdminTitle title={title} subtitle={subtitle} />
-            <div className='flex justify-end mb-10 gap-4'>
+            <div className='flex flex-wrap justify-end mb-0 sm:mb-10 gap-4'>
                <Button variant='outline'>
                   <Link
                      to='/admin/products'
@@ -49,7 +49,7 @@ export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
                {/* Main Form */}
                <div className='lg:col-span-2 space-y-6'>
                   {/* Basic Information */}
-                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
+                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-4 sm:p-6'>
                      <h2 className='text-xl font-semibold text-slate-800 mb-6'>
                         Información del producto
                      </h2>
@@ -141,7 +141,7 @@ export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
                   </div>
 
                   {/* Category */}
-                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
+                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-4 sm:p-6'>
                      <h2 className='text-xl font-semibold text-slate-800 mb-6'>
                         Categorías
                      </h2>
@@ -181,7 +181,7 @@ export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
                {/* Sidebar */}
                <div className='space-y-6'>
                   {/* Product Images */}
-                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
+                  <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-4 sm:p-6'>
                      <h2 className='text-xl font-semibold text-slate-800 mb-6'>
                         Imágenes del producto
                      </h2>
@@ -259,7 +259,7 @@ export const ProductForm = ({ product, title, subtitle, onSubmit }: Props) => {
 
                   {/* Product Status */}
                   <div className='space-y-6'>
-                     <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-6'>
+                     <div className='bg-white rounded-xl shadow-lg border border-slate-200 p-4 sm:p-6'>
                         <h2 className='text-xl font-semibold text-slate-800 mb-6'>
                            Estado del producto
                         </h2>

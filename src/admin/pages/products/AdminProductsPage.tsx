@@ -26,7 +26,7 @@ export const AdminProductsPage = () => {
    const { offsetProducts, totalPages } = usePaginationMockData();
 
    return (
-      <div className='p-6 space-y-6'>
+      <div className='p-4 sm:p-6 space-y-6'>
          <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
             <AdminTitle
                title='Productos'
@@ -40,7 +40,71 @@ export const AdminProductsPage = () => {
             </Link>
          </div>
 
-         <div className='border rounded-md bg-white shadow-sm'>
+         {/* Tarjetas (móvil) */}
+         <div className='md:hidden space-y-3'>
+            {offsetProducts.length > 0 ? (
+               offsetProducts.map((product) => (
+                  <div
+                     key={product.id}
+                     className='border rounded-md bg-white shadow-sm p-3 flex gap-3'
+                  >
+                     <img
+                        src={product.image}
+                        alt={product.name}
+                        className='w-16 h-16 rounded-md object-cover border shrink-0'
+                     />
+                     <div className='flex-1 min-w-0 space-y-2'>
+                        <div className='flex flex-col'>
+                           <span className='font-medium wrap-break-word'>
+                              {product.name}
+                           </span>
+                           <span className='text-xs text-muted-foreground truncate'>
+                              {product.description}
+                           </span>
+                        </div>
+                        <div className='flex flex-wrap items-center gap-2'>
+                           <Badge variant='secondary' className='font-normal'>
+                              {product.category}
+                           </Badge>
+                           <span className='font-medium'>
+                              ${product.price.toFixed(2)}
+                           </span>
+                           <span
+                              className={cn(
+                                 'text-sm',
+                                 product.stockQuantity < 10
+                                    ? 'text-red-500 font-bold'
+                                    : 'text-muted-foreground',
+                              )}
+                           >
+                              {product.stockQuantity} uds
+                           </span>
+                        </div>
+                        <div className='flex justify-end'>
+                           <Button
+                              variant='ghost'
+                              size='sm'
+                              className='gap-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50'
+                              onClick={() =>
+                                 navigate(`/admin/products/${product.id}`)
+                              }
+                           >
+                              <Pencil className='h-4 w-4' />
+                              Editar
+                           </Button>
+                        </div>
+                     </div>
+                  </div>
+               ))
+            ) : (
+               <div className='border rounded-md bg-white shadow-sm p-6 text-center text-muted-foreground'>
+                  No se encontraron productos que coincidan con la búsqueda.
+               </div>
+            )}
+         </div>
+
+         {/* Tabla (md en adelante) */}
+         <div className='hidden md:block border rounded-md bg-white shadow-sm'>
             <Table>
                <TableHeader>
                   <TableRow>
