@@ -4,6 +4,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { appRouter } from './app.router';
 import { Toaster } from '@/components/ui/sonner';
+import { retryDelay, shouldRetry } from './lib/retry';
 import { useAuthStore } from './store/auth.store';
 
 const CheckAuthProvider = ({ children }: PropsWithChildren) => {
@@ -16,7 +17,15 @@ const CheckAuthProvider = ({ children }: PropsWithChildren) => {
    return children;
 };
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+   defaultOptions: {
+      queries: {
+         retry: shouldRetry,
+         retryDelay,
+         refetchOnWindowFocus: false,
+      },
+   },
+});
 
 export const TetShopApp = () => {
    return (
