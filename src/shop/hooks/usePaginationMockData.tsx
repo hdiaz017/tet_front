@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router';
 import { useProducts } from './useProducts';
 
 export const usePaginationMockData = () => {
-   const { data } = useProducts();
+   const { data, isError, refetch } = useProducts();
    const productsData = data || [];
    const [searchParams] = useSearchParams();
    const queryPage = searchParams.get('page') || '1';
@@ -30,5 +30,5 @@ export const usePaginationMockData = () => {
          : query
            ? Math.ceil(filteredByQueryProducts.length / limit)
            : Math.ceil(productsData.length / limit);
-   return { offsetProducts, totalPages };
+   return { offsetProducts, totalPages, isError, refetch };
 };

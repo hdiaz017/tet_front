@@ -6,6 +6,7 @@ import { DashboardPage } from './admin/pages/dashboard/DashboardPage';
 import { AdminProductsPage } from './admin/pages/products/AdminProductsPage';
 import { AdminProductPage } from './admin/pages/products/AdminProductPage';
 import { LoginForm } from './auth/LoginfForm';
+import { ServerGate } from './auth/ServerGate';
 import {
    AuthenticadedRoute,
    NotAuthenticadedRoute,
@@ -17,7 +18,9 @@ export const appRouter = createBrowserRouter([
       path: '/',
       element: (
          <AuthenticadedRoute>
-            <ShopLayout />
+            <ServerGate>
+               <ShopLayout />
+            </ServerGate>
          </AuthenticadedRoute>
       ),
       children: [
@@ -37,7 +40,9 @@ export const appRouter = createBrowserRouter([
       path: '/admin',
       element: (
          <AuthenticadedRoute>
-            <AdminLayout />
+            <ServerGate>
+               <AdminLayout />
+            </ServerGate>
          </AuthenticadedRoute>
       ),
       children: [
